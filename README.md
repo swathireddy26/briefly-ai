@@ -28,34 +28,34 @@ A personalized AI-powered news briefing service. Users select topics of interest
 ┌─────────────────────────────────────────────────────────────────────┐
 │                        NestJS API Server                            │
 │                                                                     │
-│  ┌──────────────┐  ┌──────────────┐  ┌───────────────────────────┐ │
-│  │ AuthModule   │  │ UsersModule  │  │ ArticlesModule            │ │
-│  │ POST /auth/  │  │ GET  /users/ │  │ GET /feed                 │ │
-│  │ register     │  │ me           │  │ (JWT-protected)           │ │
-│  │ login        │  │ PUT /users/  │  └───────────────────────────┘ │
+│  ┌──────────────┐  ┌──────────────┐  ┌───────────────────────────┐  │
+│  │ AuthModule   │  │ UsersModule  │  │ ArticlesModule            │  │
+│  │ POST /auth/  │  │ GET  /users/ │  │ GET /feed                 │  │
+│  │ register     │  │ me           │  │ (JWT-protected)           │  │
+│  │ login        │  │ PUT /users/  │  └───────────────────────────┘  │
 │  └──────────────┘  │ me/topics    │                                 │
-│                    └──────────────┘  ┌───────────────────────────┐ │
-│                                      │ TopicsModule              │ │
-│                                      │ GET /topics (public)      │ │
-│                                      └───────────────────────────┘ │
+│                    └──────────────┘  ┌───────────────────────────┐  │
+│                                      │ TopicsModule              │  │
+│                                      │ GET /topics (public)      │  │
+│                                      └───────────────────────────┘  │
 │                                                                     │
-│  ┌──────────────────────────────────────────────────────────────┐  │
-│  │                   SchedulerModule (Cron)                     │  │
-│  │   Every 3 min → NewsFetcherService → NewsSummarizerService   │  │
-│  │                         │                    │               │  │
-│  │                  NewsAPI (HTTP)       Anthropic Claude API   │  │
-│  │                         └────────────────────┘               │  │
-│  │                                    │                         │  │
-│  │                            ArticlesService.upsertMany()      │  │
-│  └──────────────────────────────────────────────────────────────┘  │
+│  ┌──────────────────────────────────────────────────────────────┐   │
+│  │                   SchedulerModule (Cron)                     │   │
+│  │   Every 3 min → NewsFetcherService → NewsSummarizerService   │   │
+│  │                         │                    │               │   │
+│  │                  NewsAPI (HTTP)       Anthropic Claude API   │   │
+│  │                         └────────────────────┘               │   │
+│  │                                    │                         │   │
+│  │                            ArticlesService.upsertMany()      │   │
+│  └──────────────────────────────────────────────────────────────┘   │
 └───────────────────────────────┬─────────────────────────────────────┘
                                 │ TypeORM / pg driver
                                 ▼
 ┌─────────────────────────────────────────────────────────────────────┐
 │                        PostgreSQL 16                                │
-│          ┌──────────────────┐    ┌────────────────────────┐        │
-│          │   users table    │    │   news_article table   │        │
-│          └──────────────────┘    └────────────────────────┘        │
+│          ┌──────────────────┐    ┌────────────────────────┐         │
+│          │   users table    │    │   news_article table   │         │
+│          └──────────────────┘    └────────────────────────┘         │
 └─────────────────────────────────────────────────────────────────────┘
 
 External Services
@@ -88,7 +88,7 @@ External Services
                    │  TopicsService.list() │
                    └───────────┬───────────┘
                                │
-              ┌────────────────▼────────────────┐
+              ┌────────────────▼────────────────-
               │       NewsFetcherService         │
               │  GET newsapi.org/v2/everything   │
               │  ?q={topic}&language=en          │
@@ -96,9 +96,9 @@ External Services
               │  → RawArticle[]                  │
               │    { title, url, publishedAt,    │
               │      sourceName, rawContent }    │
-              └────────────────┬────────────────┘
+              └────────────────┬────────────────-
                                │
-              ┌────────────────▼────────────────┐
+              ┌────────────────▼────────────────-
               │     NewsSummarizerService        │
               │  for each article:               │
               │  Claude claude-haiku-4-5         │
@@ -106,28 +106,28 @@ External Services
               │  sentences: {title}\n{content}"  │
               │  max_tokens: 150                 │
               │  → summary: string | null        │
-              └────────────────┬────────────────┘
+              └────────────────┬────────────────-
                                │
-              ┌────────────────▼────────────────┐
+              ┌────────────────▼────────────────-
               │       ArticlesService            │
               │  upsertMany(articles)            │
               │  INSERT ... ON CONFLICT (url)    │
               │  DO UPDATE SET summary, ...      │
-              └────────────────┬────────────────┘
+              └────────────────┬────────────────-
                                │
-              ┌────────────────▼────────────────┐
+              ┌────────────────▼────────────────-
               │         PostgreSQL               │
               │      news_article table          │
               │  (indexed on topic, publishedAt) │
-              └────────────────┬────────────────┘
+              └────────────────┬────────────────-
                                │
-              ┌────────────────▼────────────────┐
+              ┌────────────────▼────────────────-
               │   GET /feed?limit=20&offset=0    │
               │   ArticlesService.findByTopics() │
-              │   → filters by user.topics[]    │
+              │   → filters by user.topics[]     │
               │   → orders by publishedAt DESC   │
               │   → returns {articles,total,...} │
-              └─────────────────────────────────┘
+              └─────────────────────────────────-
 ```
 
 **How AI factors in:**
@@ -145,14 +145,14 @@ External Services
 
 ```
 ┌──────────────────────────────┐          ┌──────────────────────────────────┐
-│           users              │          │          news_article             │
+│           users              │          │          news_article            |
 ├──────────────────────────────┤          ├──────────────────────────────────┤
 │ id            UUID  PK       │          │ id            UUID  PK           │
 │ email         VARCHAR(320)   │          │ title         VARCHAR(512)       │
 │               UNIQUE         │          │ url           VARCHAR(1024)      │
 │ passwordHash  VARCHAR(255)   │          │               UNIQUE INDEX       │
 │ selectedTopics TEXT[]        │          │ sourceName    VARCHAR(255)       │
-│               DEFAULT '{}'  │          │ publishedAt   TIMESTAMPTZ        │
+│               DEFAULT '{}'   │          │ publishedAt   TIMESTAMPTZ        |
 │ createdAt     TIMESTAMP      │          │ topic         VARCHAR(255)       │
 │ updatedAt     TIMESTAMP      │          │               INDEX              │
 └──────────────────────────────┘          │ rawContent    TEXT               │
@@ -181,20 +181,20 @@ External Services
 │  ONBOARDING FLOW                                                   │
 │                                                                    │
 │  1. Register          POST /auth/register                          │
-│     { email, password }  ──────────────►  { accessToken }         │
+│     { email, password }  ──────────────►  { accessToken }          │
 │                                                                    │
 │  2. Browse Topics     GET /topics                                  │
-│     (public)          ──────────────►  { topics: ["technology",…]}│
+│     (public)          ──────────────►  { topics: ["technology",…]} │
 │                                                                    │
 │  3. Save Preferences  PUT /users/me/topics     (Bearer token)      │
-│     { topics: ["technology"] } ──►  { id, email, selectedTopics } │
+│     { topics: ["technology"] } ──►  { id, email, selectedTopics }  │
 └────────────────────────────────────────────────────────────────────┘
 
 ┌────────────────────────────────────────────────────────────────────┐
 │  DAILY USE FLOW                                                    │
 │                                                                    │
 │  1. Login             POST /auth/login                             │
-│     { email, password }  ──────────────►  { accessToken }         │
+│     { email, password }  ──────────────►  { accessToken }          │
 │                                                                    │
 │  2. Read Feed         GET /feed?limit=20&offset=0  (Bearer token)  │
 │                       ──────────────────────────────────────────►  │
@@ -211,13 +211,13 @@ External Services
 │     }                                                              │
 │                                                                    │
 │  3. (Optional) Update Topics                                       │
-│     PUT /users/me/topics  →  re-run step 2 with new topics        │
+│     PUT /users/me/topics  →  re-run step 2 with new topics         │
 └────────────────────────────────────────────────────────────────────┘
 
 ┌────────────────────────────────────────────────────────────────────┐
 │  BACKGROUND (no user interaction)                                  │
 │                                                                    │
-│  Every 3 min:  Scheduler ──► NewsAPI ──► Claude ──► PostgreSQL    │
+│  Every 3 min:  Scheduler ──► NewsAPI ──► Claude ──► PostgreSQL     │
 │                                                                    │
 │  Feed always returns pre-summarized articles.                      │
 │  No AI latency on the user-facing request.                         │
@@ -234,7 +234,7 @@ This walkthrough covers the complete journey for a single user: **register → s
 
 - Docker & Docker Compose installed
 - `NEWS_API_KEY` from [newsapi.org](https://newsapi.org)
-- `ANTHROPIC_API_KEY` from Anthropic Console
+- `ANTHROPIC_API_KEY` from [Anthropic Console] (https://platform.claude.com/dashboard)
 
 ### Step-by-step
 
@@ -250,39 +250,42 @@ docker compose up --build
 # Swagger docs at http://localhost:3000/docs
 ```
 
-**Step 2 — Register a user**
+**Step 2 — Open Swagger UI**
 
-```bash
-curl -s -X POST http://localhost:3000/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"demo@example.com","password":"password123"}' | jq .
-# → { "accessToken": "eyJ..." }
-```
+Navigate to `http://localhost:3000/docs` in your browser. All remaining steps are done here.
 
-Save the token:
+**Step 3 — Register a user**
 
-```bash
-TOKEN="eyJ..."
-```
+1. Expand **POST /auth/register** → click **Try it out**
+2. Enter the request body:
+   ```json
+   { "email": "demo@example.com", "password": "password123" }
+   ```
+3. Click **Execute**
+4. Copy the `accessToken` from the response
 
-**Step 3 — Browse available topics**
+**Step 4 — Authorize Swagger with your token**
 
-```bash
-curl -s http://localhost:3000/topics | jq .
-# → { "topics": ["technology"] }
-```
+1. Click the **Authorize** button (top right of the Swagger page)
+2. Paste your `accessToken` into the **Bearer** field and click **Authorize**
 
-**Step 4 — Set topic preferences**
+All subsequent requests will now include your JWT automatically.
 
-```bash
-curl -s -X PUT http://localhost:3000/users/me/topics \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"topics":["technology"]}' | jq .
-# → { "id": "...", "email": "demo@example.com", "selectedTopics": ["technology"], ... }
-```
+**Step 5 — Browse available topics**
 
-**Step 5 — Wait for pipeline (or trigger manually)**
+1. Expand **GET /topics** → click **Try it out** → **Execute**
+2. Note the available topics (e.g. `["technology"]`)
+
+**Step 6 — Set topic preferences**
+
+1. Expand **PUT /users/me/topics** → click **Try it out**
+2. Enter the request body:
+   ```json
+   { "topics": ["technology"] }
+   ```
+3. Click **Execute** — response confirms your `selectedTopics`
+
+**Step 7 — Wait for the pipeline**
 
 The scheduler runs every 3 minutes automatically. To verify articles are being ingested, watch logs:
 
@@ -290,31 +293,29 @@ The scheduler runs every 3 minutes automatically. To verify articles are being i
 docker compose logs -f api | grep -E "Scheduler|fetch|summarize|upsert"
 ```
 
-**Step 6 — Read the feed**
+**Step 8 — Read the feed**
 
-```bash
-curl -s "http://localhost:3000/feed?limit=5&offset=0" \
-  -H "Authorization: Bearer $TOKEN" | jq '.articles[] | {title, summary, topic}'
-# → [
-#     {
-#       "title": "New AI chip breaks speed records",
-#       "summary": "Researchers unveiled a new AI chip...",
-#       "topic": "technology"
-#     },
-#     ...
-#   ]
-```
+1. Expand **GET /feed** → click **Try it out**
+2. Set `limit` to `5`, `offset` to `0`
+3. Click **Execute** — the response contains AI-summarized articles filtered to your selected topics:
+   ```json
+   {
+     "articles": [
+       {
+         "title": "New AI chip breaks speed records",
+         "summary": "Researchers unveiled a new AI chip...",
+         "topic": "technology"
+       }
+     ],
+     "total": 42,
+     "limit": 5,
+     "offset": 0
+   }
+   ```
 
-**Step 7 — Paginate**
+**Step 9 — Paginate**
 
-```bash
-curl -s "http://localhost:3000/feed?limit=5&offset=5" \
-  -H "Authorization: Bearer $TOKEN" | jq '{total, limit, offset}'
-```
-
-**Step 8 — View Swagger UI**
-
-Open `http://localhost:3000/docs` in your browser. Use the **Authorize** button to paste your `accessToken` and explore all endpoints interactively.
+In the same **GET /feed** form, set `offset` to `5` and click **Execute** again to fetch the next page.
 
 ---
 
@@ -414,20 +415,6 @@ src/
 └── scheduler/
     └── scheduler.service.ts   # @Cron every 3 min: fetch + summarize + upsert
 ```
-
----
-
-## What Was Built (Requirements Checklist)
-
-- [x] **System Architecture** — NestJS modular monolith with PostgreSQL, external NewsAPI and Anthropic Claude integrations
-- [x] **AI / Data Pipeline** — Scheduled pipeline: fetch → AI summarize → upsert, fully decoupled from user requests
-- [x] **Data Model** — `users` (with topic preferences) and `news_article` (with AI summaries) entities
-- [x] **User Flow Wireframes** — ASCII flow diagrams for onboarding and daily use
-- [x] **Vertical Slice** — Complete end-to-end demo: register, set topics, pipeline ingestion, feed retrieval
-- [x] **Docker support** — Single `docker compose up` spins up API + Postgres
-- [x] **Swagger docs** — Interactive API docs at `/docs` with Bearer auth
-- [x] **JWT Auth** — Secure registration, login, and protected routes
-- [x] **Paginated feed** — `GET /feed?limit=&offset=` returns articles filtered by user topics, ordered by recency
 
 ---
 
