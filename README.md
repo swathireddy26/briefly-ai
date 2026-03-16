@@ -234,7 +234,8 @@ This walkthrough covers the complete journey for a single user: **register → s
 
 - Docker & Docker Compose installed
 - `NEWS_API_KEY` from [newsapi.org](https://newsapi.org)
-- `ANTHROPIC_API_KEY` from [Anthropic Console] (https://platform.claude.com/dashboard)
+- `ANTHROPIC_API_KEY` from [Anthropic Console](https://platform.claude.com/dashboard)
+- **PS:** Since we are calling Claude for every 3 minutes to summarize articles, credits will get consumed fast. Due to this reason, I have included only technology as a topic to reduce the credits usage while testing. This currently works only with anthropic key (OpenAI and Gemini not supported)
 
 ### Step-by-step
 
